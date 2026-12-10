@@ -43,7 +43,7 @@ function buildCoupon(cell) {
     try {
       await navigator.clipboard.writeText(code);
       button.textContent = 'Copiado';
-      status.textContent = `Cupom ${code} copiado. Cole no carrinho.`;
+      status.textContent = `Cupom ${code} copiado. Cole na sacola.`;
       status.dataset.state = 'success';
     } catch {
       window.getSelection().selectAllChildren(cell);

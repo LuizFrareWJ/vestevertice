@@ -39,8 +39,8 @@ async function publishedOffer(offerPath) {
 /* Every state says what happens to the money, so it reads without the colors. */
 const STATUS_TEXT = {
   checking: (code) => `Conferindo o cupom ${code} na oferta publicada…`,
-  applied: (code, summary) => `Cupom ${code} aplicado: − ${formatCents(summary.discount)} nas peças participantes.`,
-  'not-eligible': (code) => `O cupom ${code} vale só para peças participantes, e nenhuma peça desta sacola participa. O total segue sem desconto.`,
+  applied: (code, summary) => `Cupom ${code} aplicado: − ${formatCents(summary.discount)} nos produtos participantes.`,
+  'not-eligible': (code) => `O cupom ${code} vale só para os produtos participantes, e nenhum produto desta sacola participa. O total segue sem desconto.`,
   invalid: (code) => `O cupom ${code} não existe ou não está ativo. O total segue sem desconto.`,
   unavailable: () => 'Não conseguimos conferir o cupom agora. O total segue sem desconto. Tente aplicar de novo.',
   none: () => '',
