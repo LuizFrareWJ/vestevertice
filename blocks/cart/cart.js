@@ -18,17 +18,19 @@ function el(tag, className, content) {
 }
 
 /**
- * The valid coupon is the one of the published offer, read from this origin.
- * @returns {Promise<string|null>} The coupon code ('' when the offer has none),
- * or null when the offer could not be read
+ * The offer published now, read from this origin: its coupon is the only valid
+ * code, and its button is where the bag sends a visitor whose pieces do not take it.
+ * @returns {Promise<{coupon: string, label: string, href: string}|null>} null when
+ * the offer could not be read
  */
-async function activeCoupon(offerPath) {
+async function publishedOffer(offerPath) {
   try {
     const resp = await fetch(`${offerPath}.plain.html`, { cache: 'no-cache' });
     if (!resp.ok) return null;
     const container = document.createElement('div');
     container.innerHTML = await resp.text();
-    return extractOffer(container, window.location.href)?.coupon || '';
+    const offer = extractOffer(container, window.location.href);
+    return { coupon: offer?.coupon || '', label: offer?.label || '', href: offer?.href || '' };
   } catch {
     return null;
   }
@@ -61,6 +63,7 @@ export default async function decorate(block) {
   // the code is only trusted after the published offer confirms it
   let couponStatus = entered ? 'checking' : 'none';
   let active = null;
+  let offerCta = null;
 
   const body = el('div', 'cart-body');
   const status = el('p', 'cart-status');
@@ -188,10 +191,11 @@ export default async function decorate(block) {
       status.className = 'cart-status is-checking';
       status.textContent = STATUS_TEXT.checking(entered);
       const code = entered;
-      const published = await activeCoupon(offerPath);
+      const published = await publishedOffer(offerPath);
       // a late answer never revives a code the visitor removed or a bag that ended
       if (!items.length || entered !== code) return;
-      active = published;
+      active = published && published.coupon;
+      offerCta = published;
       couponStatus = active === null ? 'unavailable' : summarize(items, entered, active).status;
       render('coupon');
     });
@@ -208,9 +212,10 @@ export default async function decorate(block) {
       });
       actions.append(clear);
     }
-    if (couponStatus === 'not-eligible' && continueLink) {
-      const browse = continueLink.cloneNode(true);
-      browse.className = 'cart-coupon-browse';
+    // the same button the published offer shows: it changes when marketing corrects the offer
+    if (couponStatus === 'not-eligible' && offerCta?.label && offerCta?.href) {
+      const browse = el('a', 'cart-coupon-browse', offerCta.label);
+      browse.href = offerCta.href;
       actions.append(browse);
     }
 
@@ -249,9 +254,10 @@ export default async function decorate(block) {
   // a code kept from an earlier visit is checked against the offer published now
   if (couponStatus === 'checking' && items.length) {
     const code = entered;
-    const published = await activeCoupon(offerPath);
+    const published = await publishedOffer(offerPath);
     if (!items.length || entered !== code) return;
-    active = published;
+    active = published && published.coupon;
+    offerCta = published;
     couponStatus = active === null ? 'unavailable' : summarize(items, entered, active).status;
     render();
   } else if (couponStatus === 'checking') {
