@@ -88,6 +88,7 @@ footer .footer .footer-brand strong {
 
 footer .footer .footer-note {
   grid-area: note;
+  align-self: start;
   max-width: 34ch;
   margin-top: 14px;
   color: rgb(245 242 237 / 78%);
@@ -128,11 +129,11 @@ footer .footer .footer-signature {
 
 @media (width >= 600px) {
   footer .footer-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-areas:
-      'brand brand nav nav'
-      'note note nav nav'
-      'signature signature signature signature';
+    grid-template:
+      'brand brand nav nav' auto
+      'note note nav nav' 1fr
+      'signature signature signature signature' auto
+      / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 32px;
   }
 
